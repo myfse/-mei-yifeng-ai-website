@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>梅一峰 | AI技术个人展示</title>
+    <!-- 引入外部资源 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.2/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.2/dist/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    
+    <!-- Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'deep-blue': '#0F172A',
+                        'neon-blue': '#38BDF8',
+                        'light-gray': '#F1F5F9',
+                        'dark-gray': '#1E293B',
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <!-- 自定义工具类 -->
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+            }
+            .glow {
+                box-shadow: 0 0 15px rgba(56, 189, 248, 0.5);
+            }
+            .perspective {
+                perspective: 1000px;
+            }
+            .preserve-3d {
+                transform-style: preserve-3d;
+            }
+            .clip-path-slant {
+                clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
+            }
+        }
+    </style>
+    
+    <style>
+        /* 基础样式 */
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background-color: #0F172A;
+            color: #F1F5F9;
+            overflow-x: hidden;
+            cursor: url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cline x1='10' y1='0' x2='10' y2='20' stroke='%2338BDF8' stroke-width='1'/%3E%3Cline x1='0' y1='10' x2='20' y2='10' stroke='%2338BDF8' stroke-width='1'/%3E%3Ccircle cx='10' cy='10' r='4' stroke='%2338BDF8' stroke-width='1' fill='none'/%3E%3C/svg%3E") 10 10, auto;
+        }
+        
+        /* 自定义滚动条 */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1E293B;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #38BDF8;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(56, 189, 248, 0.8);
+        }
+        
+        /* 粒子背景容器 */
+        #particles-js {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 0;
+        }
+        
+        /* 3D模型容器 */
+        #cnn-model {
+            width: 100%;
+            height: 400px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        /* 点击效果 */
+        .click-effect {
+            position: fixed;
+            pointer-events: none;
+            border-radius: 50%;
+            background: rgba(56, 189, 248, 0.3);
+            transform: scale(0);
+            animation: pulse 0.6s ease-out;
+            z-index: 9999;
+        }
+        
+        @keyframes pulse {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+        
+        /* 进度条动画 */
+        @keyframes progress {
+            from { width: 0; }
+        }
+        
+        .skill-bar {
+            animation: progress 1.5s ease-out forwards;
+        }
+        
+        /* 数字增长动画 */
+        @keyframes countUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .count-animation {
+            animation: countUp 0.8s ease-out forwards;
+        }
+        
+        /* 滚动指示器 */
+        .scroll-indicator {
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-20px); }
+            60% { transform: translateY(-10px); }
+        }
+        
+        /* 时间轴连接线动画 */
+        .timeline-connector {
+            position: absolute;
+            top: 24px;
+            left: 12px;
+            width: 2px;
+            background-color: #38BDF8;
+            transform-origin: top center;
+            transform: scaleY(0);
+            transition: transform 0.6s ease-out;
+        }
+        
+        .timeline-item.active .timeline-connector {
+            transform: scaleY(1);
+        }
+        
+        /* 博客卡片悬停效果 */
+        .blog-card {
+            transition: all 0.3s ease;
+        }
+        
+        .blog-card:hover {
+            transform: translateY(-8px);
+        }
+        
+        /* 渐变背景 */
+        .gradient-bg {
+            background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+        }
+        
+        /* 确保内容在粒子背景上方 */
+        .content-above-particles {
+            position: relative;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body class="font-inter">
+    <!-- 粒子背景 -->
+    <div id="particles-js"></div>
+    
+    <!-- 侧边导航 -->
+    <nav class="fixed right-4 top-1/2 transform -translate-y-1/2 z-50 hidden lg:block">
+        <ul class="space-y-6">
+            <li>
+                <a href="#home" class="w-3 h-3 rounded-full block bg-neon-blue relative group" title="首页">
+                    <span class="absolute right-6 top-1/2 transform -translate-y-1/2 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity text-sm">首页</span>
+                </a>
+            </li>
+            <li>
+                <a href="#skills" class="w-3 h-3 rounded-full block bg-light-gray/30 hover:bg-neon-blue transition-colors relative group" title="技术能力">
+                    <span class="absolute right-6 top-1/2 transform -translate-y-1/2 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity text-sm">技术能力</span>
+                </a>
+            </li>
+            <li>
+                <a href="#projects" class="w-3 h-3 rounded-full block bg-light-gray/30 hover:bg-neon-blue transition-colors relative group" title="项目案例">
+                    <span class="absolute right-6 top-1/2 transform -translate-y-1/2 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity text-sm">项目案例</span>
+                </a>
+            </li>
+            <li>
+                <a href="#blog" class="w-3 h-3 rounded-full block bg-light-gray/30 hover:bg-neon-blue transition-colors relative group" title="博客专栏">
+                    <span class="absolute right-6 top-1/2 transform -translate-y-1/2 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity text-sm">博客专栏</span>
+                </a>
+            </li>
+            <li>
+                <a href="#experience" class="w-3 h-3 rounded-full block bg-light-gray/30 hover:bg-neon-blue transition-colors relative group" title="经历荣誉">
+                    <span class="absolute right-6 top-1/2 transform -translate-y-1/2 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity text-sm">经历荣誉</span>
+                </a>
+            </li>
+            <li>
+                <a href="#contact" class="w-3 h-3 rounded-full block bg-light-gray/30 hover:bg-neon-blue transition-colors relative group" title="联系我">
+                    <span class="absolute right-6 top-1/2 transform -translate-y-1/2 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity text-sm">联系我</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+    
+    <!-- 移动端导航 -->
+    <div class="fixed bottom-4 right-4 z-50 lg:hidden">
+        <button id="mobile-menu-button" class="w-12 h-12 rounded-full bg-neon-blue flex items-center justify-center shadow-lg">
+            <i class="fa fa-bars text-deep-blue text-xl"></i>
+        </button>
+        <div id="mobile-menu" class="hidden absolute bottom-16 right-0 bg-dark-gray p-4 rounded-lg shadow-xl w-48">
+            <ul class="space-y-3">
+                <li><a href="#home" class="block hover:text-neon-blue transition-colors"><i class="fa fa-home mr-2"></i>首页</a></li>
+                <li><a href="#skills" class="block hover:text-neon-blue transition-colors"><i class="fa fa-code mr-2"></i>技术能力</a></li>
+                <li><a href="#projects" class="block hover:text-neon-blue transition-colors"><i class="fa fa-folder-open mr-2"></i>项目案例</a></li>
+                <li><a href="#blog" class="block hover:text-neon-blue transition-colors"><i class="fa fa-book mr-2"></i>博客专栏</a></li>
+                <li><a href="#experience" class="block hover:text-neon-blue transition-colors"><i class="fa fa-trophy mr-2"></i>经历荣誉</a></li>
+                <li><a href="#contact" class="block hover:text-neon-blue transition-colors"><i class="fa fa-envelope mr-2"></i>联系我</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- 个人主页(Hero Section) -->
+    <section id="home" class="min-h-screen flex flex-col justify-center items-center relative overflow-hidden">
+        <div class="content-above-particles container mx-auto px-6 py-24 text-center">
+            <div class="max-w-4xl mx-auto">
+                <h1 class="text-[clamp(2.5rem,8vw,5rem)] font-bold mb-6 leading-tight opacity-0" id="hero-title">
+                    <span class="text-light-gray">梅一峰</span>
+                    <span class="text-neon-blue text-shadow block">AI技术开发者</span>
+                </h1>
+                
+                <p class="text-[clamp(1.1rem,3vw,1.5rem)] text-light-gray/80 mb-10 max-w-2xl mx-auto opacity-0" id="hero-subtitle">
+                    湖北第二师范学院 | 人工智能本科 | 准毕业生<br>
+                    深度学习模型开发 | 数据处理专家
+                </p>
+                
+                <div class="flex flex-wrap justify-center gap-4 mb-16 opacity-0" id="hero-stats">
+                    <div class="bg-dark-gray/50 backdrop-blur-sm p-4 rounded-lg border border-neon-blue/20 min-w-[120px]">
+                        <div class="text-3xl font-bold text-neon-blue mb-1">3.6</div>
+                        <div class="text-sm text-light-gray/70">GPA</div>
+                    </div>
+                    <div class="bg-dark-gray/50 backdrop-blur-sm p-4 rounded-lg border border-neon-blue/20 min-w-[120px]">
+                        <div class="text-3xl font-bold text-neon-blue mb-1">15%</div>
+                        <div class="text-sm text-light-gray/70">专业排名</div>
+                    </div>
+                    <div class="bg-dark-gray/50 backdrop-blur-sm p-4 rounded-lg border border-neon-blue/20 min-w-[120px]">
+                        <div class="text-3xl font-bold text-neon-blue mb-1">1200+</div>
+                        <div class="text-sm text-light-gray/70">技术粉丝</div>
+                    </div>
+                </div>
+                
+                <!-- 3D CNN模型展示 -->
+                <div class="mb-12 opacity-0" id="cnn-model-container">
+                    <div id="cnn-model" class="rounded-xl overflow-hidden border border-neon-blue/30 glow"></div>
+                </div>
+                
+                <a href="#skills" class="scroll-indicator inline-block">
+                    <i class="fa fa-angle-down text-4xl text-neon-blue/70"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 技术能力模块 -->
+    <section id="skills" class="py-24 relative">
+        <div class="content-above-particles container mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(2rem,5vw,3rem)] font-bold mb-4 opacity-0" data-animation="fade-up">
+                    <span class="text-neon-blue">#</span> 技术能力
+                </h2>
+                <p class="text-light-gray/70 max-w-2xl mx-auto text-lg opacity-0" data-animation="fade-up" data-delay="0.2">
+                    专注于人工智能与深度学习领域，具备扎实的理论基础和丰富的实践经验
+                </p>
+            </div>
+            
+            <!-- 技能分类卡片 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-20">
+                <!-- 编程能力 -->
+                <div class="bg-dark-gray/40 backdrop-blur-sm rounded-xl p-6 border border-neon-blue/10 hover:border-neon-blue/40 transition-all duration-300 opacity-0" data-animation="fade-up" data-delay="0.1">
+                    <div class="w-14 h-14 bg-neon-blue/20 rounded-lg flex items-center justify-center mb-6">
+                        <i class="fa fa-code text-2xl text-neon-blue"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4 text-light-gray">编程能力</h3>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm">Python (NumPy/Pandas)</span>
+                                <span class="text-sm text-neon-blue skill-percentage" data-percent="90">0%</span>
+                            </div>
+                            <div class="h-2 bg-light-gray/10 rounded-full overflow-hidden">
+                                <div class="skill-bar h-full bg-neon-blue rounded-full" data-width="90%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm">C/C++</span>
+                                <span class="text-sm text-neon-blue skill-percentage" data-percent="75">0%</span>
+                            </div>
+                            <div class="h-2 bg-light-gray/10 rounded-full overflow-hidden">
+                                <div class="skill-bar h-full bg-neon-blue rounded-full" data-width="75%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm">SQL (MySQL/PostgreSQL)</span>
+                                <span class="text-sm text-neon-blue skill-percentage" data-percent="80">0%</span>
+                            </div>
+                            <div class="h-2 bg-light-gray/10 rounded-full overflow-hidden">
+                                <div class="skill-bar h-full bg-neon-blue rounded-full" data-width="80%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- AI技术 -->
+                <div class="bg-dark-gray/40 backdrop-blur-sm rounded-xl p-6 border border-neon-blue/10 hover:border-neon-blue/40 transition-all duration-300 opacity-0" data-animation="fade-up" data-delay="0.3">
+                    <div class="w-14 h-14 bg-neon-blue/20 rounded-lg flex items-center justify-center mb-6">
+                        <i class="fa fa-brain text-2xl text-neon-blue"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4 text-light-gray">AI技术</h3>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm">CNN/RNN/LSTM/Transformer</span>
+                                <span class="text-sm text-neon-blue skill-percentage" data-percent="85">0%</span>
+                            </div>
+                            <div class="h-2 bg-light-gray/10 rounded-full overflow-hidden">
+                                <div class="skill-bar h-full bg-neon-blue rounded-full" data-width="85%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm">TensorFlow/PyTorch</span>
+                                <span class="text-sm text-neon-blue skill-percentage" data-percent="90">0%</span>
+                            </div>
+                            <div class="h-2 bg-light-gray/10 rounded-full overflow-hidden">
+                                <div class="skill-bar h-full bg-neon-blue rounded-full" data-width="90%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm">模型优化方法</span>
+                                <span class="text-sm text-neon-blue skill-percentage" data-percent="78">0%</span>
+                            </div>
+                            <div class="h-2 bg-light-gray/10 rounded-full overflow-hidden">
+                                <div class="skill-bar h-full bg-neon-blue rounded-full" data-width="78%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 工具应用 -->
+                <div class="bg-dark-gray/40 backdrop-blur-sm rounded-xl p-6 border border-neon-blue/10 hover:border-neon-blue/40 transition-all duration-300 opacity-0" data-animation="fade-up" data-delay="0.5">
+                    <div class="w-14 h-14 bg-neon-blue/20 rounded-lg flex items-center justify-center mb-6">
+                        <i class="fa fa-wrench text-2xl text-neon-blue"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4 text-light-gray">工具应用</h3>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm">Docker</span>
+                                <span class="text-sm text-neon-blue skill-percentage" data-percent="70">0%</span>
+                            </div>
+                            <div class="h-2 bg-light-gray/10 rounded-full overflow-hidden">
+                                <div class="skill-bar h-full bg-neon-blue rounded-full" data-width="70%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm">Linux</span>
+                                <span class="text-sm text-neon-blue skill-percentage" data-percent="82">0%</span>
+                            </div>
+                            <div class="h-2 bg-light-gray/10 rounded-full overflow-hidden">
+                                <div class="skill-bar h-full bg-neon-blue rounded-full" data-width="82%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm">TensorBoard/PyTorch Profiler</span>
+                                <span class="text-sm text-neon-blue skill-percentage" data-percent="88">0%</span>
+                            </div>
+                            <div class="h-2 bg-light-gray/10 rounded-full overflow-hidden">
+                                <div class="skill-bar h-full bg-neon-blue rounded-full" data-width="88%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- AI网络结构关系图 -->
+            <div class="bg-dark-gray/30 backdrop-blur-sm rounded-xl p-6 border border-neon-blue/10 opacity-0" data-animation="fade-up">
+                <h3 class="text-xl font-bold mb-6 text-light-gray">AI网络结构关系图</h3>
+                <div class="h-80">
+                    <canvas id="ai-network-chart"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 项目案例模块 -->
+    <section id="projects" class="py-24 relative gradient-bg clip-path-slant">
+        <div class="content-above-particles container mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(2rem,5vw,3rem)] font-bold mb-4 opacity-0" data-animation="fade-up">
+                    <span class="text-neon-blue">#</span> 项目案例
+                </h2>
+                <p class="text-light-gray/70 max-w-2xl mx-auto text-lg opacity-0" data-animation="fade-up" data-delay="0.2">
+                    基于CNN的花卉图像分类模型开发与优化，展示完整的AI项目流程
+                </p>
+            </div>
+            
+            <div class="bg-deep-blue/70 backdrop-blur-sm rounded-xl p-8 border border-neon-blue/20 mb-12 opacity-0" data-animation="fade-up">
+                <div class="flex flex-col md:flex-row gap-8">
+                    <div class="md:w-1/2">
+                        <span class="text-neon-blue text-sm font-medium">2023.04-2023.06</span>
+                        <h3 class="text-2xl font-bold mt-2 mb-4 text-light-gray">基于CNN的花卉图像分类模型</h3>
+                        
+                        <div class="space-y-6">
+                            <div>
+                                <h4 class="text-neon-blue font-semibold mb-2">项目概述</h4>
+                                <p class="text-light-gray/80">
+                                    设计并实现了一个基于卷积神经网络的花卉图像分类系统，能够识别17种不同种类的花卉，
+                                    通过数据增强、模型优化等方法显著提升了分类准确率和性能。
+                                </p>
+                            </div>
+                            
+                            <div>
+                                <h4 class="text-neon-blue font-semibold mb-2">技术栈</h4>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="bg-dark-gray px-3 py-1 rounded-full text-sm">Python</span>
+                                    <span class="bg-dark-gray px-3 py-1 rounded-full text-sm">PyTorch</span>
+                                    <span class="bg-dark-gray px-3 py-1 rounded-full text-sm">CNN</span>
+                                    <span class="bg-dark-gray px-3 py-1 rounded-full text-sm">OpenCV</span>
+                                    <span class="bg-dark-gray px-3 py-1 rounded-full text-sm">Scikit-learn</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="md:w-1/2">
+                        <div class="bg-dark-gray/50 rounded-lg p-4 h-full">
+                            <h4 class="text-neon-blue font-semibold mb-4">项目成果对比</h4>
+                            <div class="space-y-6">
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-sm">准确率提升</span>
+                                        <span class="text-sm text-neon-blue">72% → 89%</span>
+                                    </div>
+                                    <div class="h-2 bg-light-gray/10 rounded-full overflow-hidden">
+                                        <div class="h-full bg-neon-blue rounded-full" style="width: 89%"></div>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-sm">Loss降低</span>
+                                        <span class="text-sm text-neon-blue">初始 → 0.35</span>
+                                    </div>
+                                    <div class="h-2 bg-light-gray/10 rounded-full overflow-hidden">
+                                        <div class="h-full bg-neon-blue rounded-full" style="width: 35%"></div>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-sm">推理时间缩短</span>
+                                        <span class="text-sm text-neon-blue">37.5%</span>
+                                    </div>
+                                    <div class="h-2 bg-light-gray/10 rounded-full overflow-hidden">
+                                        <div class="h-full bg-neon-blue rounded-full" style="width: 37.5%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 项目流程时间轴 -->
+            <div class="mb-12">
+                <h3 class="text-xl font-bold mb-8 text-light-gray text-center opacity-0" data-animation="fade-up">项目优化流程</h3>
+                
+                <div class="relative max-w-4xl mx-auto">
+                    <!-- 时间轴连接线 -->
+                    <div class="absolute left-0 md:left-1/2 top-0 bottom-0 w-px bg-neon-blue/30 transform md:translate-x-[-0.5px]"></div>
+                    
+                    <!-- 步骤1：问题诊断 -->
+                    <div class="timeline-item relative mb-12 opacity-0" data-animation="fade-right">
+                        <div class="md:flex md:items-center">
+                            <div class="md:w-1/2 md:pr-12 md:text-right mb-6 md:mb-0">
+                                <h4 class="text-xl font-bold text-neon-blue mb-2">问题诊断</h4>
+                                <p class="text-light-gray/80">
+                                    初始模型准确率仅为72%，存在明显的loss波动和过拟合问题，
+                                    主要原因是训练数据分布不均、模型复杂度不足以及优化器参数设置不合理。
+                                </p>
+                            </div>
+                            
+                            <div class="absolute left-0 md:left-1/2 w-6 h-6 rounded-full bg-neon-blue transform md:translate-x-[-50%] z-10 flex items-center justify-center">
+                                <span class="text-deep-blue font-bold text-sm">1</span>
+                            </div>
+                            
+                            <div class="md:w-1/2 md:pl-12 md:hidden"></div>
+                        </div>
+                        <div class="timeline-connector h-[calc(100%+24px)]"></div>
+                    </div>
+                    
+                    <!-- 步骤2：优化方案 -->
+                    <div class="timeline-item relative mb-12 opacity-0" data-animation="fade-left">
+                        <div class="md:flex md:items-center">
+                            <div class="md:w-1/2 md:pr-12 hidden md:block"></div>
+                            
+                            <div class="absolute left-0 md:left-1/2 w-6 h-6 rounded-full bg-neon-blue transform md:translate-x-[-50%] z-10 flex items-center justify-center">
+                                <span class="text-deep-blue font-bold text-sm">2</span>
+                            </div>
+                            
+                            <div class="md:w-1/2 md:pl-12">
+                                <h4 class="text-xl font-bold text-neon-blue mb-2">优化方案</h4>
+                                <ul class="text-light-gray/80 space-y-2">
+                                    <li><span class="text-neon-blue">•</span> 数据层：使用SMOTE过采样解决类别不平衡问题</li>
+                                    <li><span class="text-neon-blue">•</span> 参数层：采用余弦退火学习率调度策略</li>
+                                    <li><span class="text-neon-blue">•</span> 结构层：调整卷积核大小和数量，增加批归一化层</li>
+                                    <li><span class="text-neon-blue">•</span> 正则化：添加Dropout层防止过拟合</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="timeline-connector h-[calc(100%+24px)]"></div>
+                    </div>
+                    
+                    <!-- 步骤3：成果数据 -->
+                    <div class="timeline-item relative opacity-0" data-animation="fade-right">
+                        <div class="md:flex md:items-center">
+                            <div class="md:w-1/2 md:pr-12 md:text-right mb-6 md:mb-0">
+                                <h4 class="text-xl font-bold text-neon-blue mb-2">成果数据</h4>
+                                <p class="text-light-gray/80">
+                                    通过多维度优化，模型性能显著提升：准确率从72%提升至89%，
+                                    损失函数值降至0.35，推理时间缩短37.5%，模型在测试集上表现出更好的泛化能力。
+                                </p>
+                            </div>
+                            
+                            <div class="absolute left-0 md:left-1/2 w-6 h-6 rounded-full bg-neon-blue transform md:translate-x-[-50%] z-10 flex items-center justify-center">
+                                <span class="text-deep-blue font-bold text-sm">3</span>
+                            </div>
+                            
+                            <div class="md:w-1/2 md:pl-12 md:hidden"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 数据可视化展示 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 opacity-0" data-animation="fade-up">
+                <div class="bg-dark-gray/30 backdrop-blur-sm rounded-xl p-6 border border-neon-blue/10">
+                    <h4 class="text-lg font-semibold mb-4 text-light-gray">训练曲线</h4>
+                    <div class="h-64">
+                        <canvas id="training-curve-chart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="bg-dark-gray/30 backdrop-blur-sm rounded-xl p-6 border border-neon-blue/10">
+                    <h4 class="text-lg font-semibold mb-4 text-light-gray">混淆矩阵</h4>
+                    <div class="h-64">
+                        <canvas id="confusion-matrix-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 博客专栏模块 -->
+    <section id="blog" class="py-24 relative">
+        <div class="content-above-particles container mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(2rem,5vw,3rem)] font-bold mb-4 opacity-0" data-animation="fade-up">
+                    <span class="text-neon-blue">#</span> 博客专栏
+                </h2>
+                <p class="text-light-gray/70 max-w-2xl mx-auto text-lg opacity-0" data-animation="fade-up" data-delay="0.2">
+                    分享AI技术科普内容，包括技术原理、工具教程和项目复盘
+                </p>
+            </div>
+            
+            <!-- 博客统计 -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-12 opacity-0" data-animation="fade-up">
+                <div class="bg-dark-gray/40 backdrop-blur-sm rounded-xl p-6 border border-neon-blue/10 text-center">
+                    <div class="text-4xl font-bold text-neon-blue mb-2 count-animation" data-target="30">0</div>
+                    <div class="text-light-gray/80">技术推文</div>
+                </div>
+                
+                <div class="bg-dark-gray/40 backdrop-blur-sm rounded-xl p-6 border border-neon-blue/10 text-center">
+                    <div class="text-4xl font-bold text-neon-blue mb-2 count-animation" data-target="12">0</div>
+                    <div class="text-light-gray/80">教学视频</div>
+                </div>
+                
+                <div class="bg-dark-gray/40 backdrop-blur-sm rounded-xl p-6 border border-neon-blue/10 text-center">
+                    <div class="text-4xl font-bold text-neon-blue mb-2 count-animation" data-target="1200">0</div>
+                    <div class="text-light-gray/80">粉丝数量</div>
+                </div>
+            </div>
+            
+            <!-- 标签筛选 -->
+            <div class="flex flex-wrap justify-center gap-4 mb-10 opacity-0" data-animation="fade-up">
+                <button class="blog-filter-btn active px-5 py-2 rounded-full bg-neon-blue text-deep-blue font-medium text-sm">全部内容</button>
+                <button class="blog-filter-btn px-5 py-2 rounded-full bg-dark-gray text-light-gray font-medium text-sm hover:bg-neon-blue/20 transition-colors">技术原理</button>
+                <button class="blog-filter-btn px-5 py-2 rounded-full bg-dark-gray text-light-gray font-medium text-sm hover:bg-neon-blue/20 transition-colors">工具教程</button>
+                <button class="blog-filter-btn px-5 py-2 rounded-full bg-dark-gray text-light-gray font-medium text-sm hover:bg-neon-blue/20 transition-colors">项目复盘</button>
+            </div>
+            
+            <!-- 博客内容 - 瀑布流布局 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- 博客1 -->
+                <div class="blog-card bg-dark-gray/30 backdrop-blur-sm rounded-xl overflow-hidden border border-neon-blue/10 opacity-0" data-animation="fade-up" data-delay="0.1" data-category="技术原理">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://picsum.photos/600/400?random=1" alt="ResNet网络原理讲解" class="w-full h-full object-cover transition-transform duration-500 hover:scale-110">
+                    </div>
+                    <div class="p-6">
+                        <span class="text-xs bg-neon-blue/20 text-neon-blue px-3 py-1 rounded-full">技术原理</span>
+                        <h3 class="text-lg font-bold mt-3 mb-2 text-light-gray">ResNet网络原理与实现细节</h3>
+                        <p class="text-light-gray/70 text-sm mb-4 line-clamp-3">
+                            深入解析ResNet网络的残差连接机制，探讨其如何解决深层网络训练难题，以及在图像分类任务中的应用。
+                        </p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-light-gray/50"><i class="fa fa-eye mr-1"></i> 3.2k 阅读</span>
+                            <span class="text-xs text-light-gray/50"><i class="fa fa-calendar mr-1"></i> 2023-10-15</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 博客2 -->
+                <div class="blog-card bg-dark-gray/30 backdrop-blur-sm rounded-xl overflow-hidden border border-neon-blue/10 opacity-0" data-animation="fade-up" data-delay="0.2" data-category="工具教程">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://picsum.photos/600/400?random=2" alt="Python数据清洗实战" class="w-full h-full object-cover transition-transform duration-500 hover:scale-110">
+                    </div>
+                    <div class="p-6">
+                        <span class="text-xs bg-neon-blue/20 text-neon-blue px-3 py-1 rounded-full">工具教程</span>
+                        <h3 class="text-lg font-bold mt-3 mb-2 text-light-gray">Python数据清洗实战指南</h3>
+                        <p class="text-light-gray/70 text-sm mb-4 line-clamp-3">
+                            从数据加载、缺失值处理、异常值检测到特征标准化，全面介绍使用Pandas进行数据预处理的实用技巧。
+                        </p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-light-gray/50"><i class="fa fa-eye mr-1"></i> 5.7k 阅读</span>
+                            <span class="text-xs text-light-gray/50"><i class="fa fa-calendar mr-1"></i> 2023-09-22</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 博客3 -->
+                <div class="blog-card bg-dark-gray/30 backdrop-blur-sm rounded-xl overflow-hidden border border-neon-blue/10 opacity-0" data-animation="fade-up" data-delay="0.3" data-category="项目复盘">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://picsum.photos/600/400?random=3" alt="花卉分类项目复盘" class="w-full h-full object-cover transition-transform duration-500 hover:scale-110">
+                    </div>
+                    <div class="p-6">
+                        <span class="text-xs bg-neon-blue/20 text-neon-blue px-3 py-1 rounded-full">项目复盘</span>
+                        <h3 class="text-lg font-bold mt-3 mb-2 text-light-gray">花卉分类项目优化过程复盘</h3>
+                        <p class="text-light-gray/70 text-sm mb-4 line-clamp-3">
+                            详细记录花卉图像分类项目从72%到89%准确率的优化历程，分析各阶段遇到的问题及解决方案。
+                        </p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-light-gray/50"><i class="fa fa-eye mr-1"></i> 2.8k 阅读</span>
+                            <span class="text-xs text-light-gray/50"><i class="fa fa-calendar mr-1"></i> 2023-07-05</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 博客4 -->
+                <div class="blog-card bg-dark-gray/30 backdrop-blur-sm rounded-xl overflow-hidden border border-neon-blue/10 opacity-0" data-animation="fade-up" data-delay="0.4" data-category="技术原理">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://picsum.photos/600/400?random=4" alt="Transformer模型解析" class="w-full h-full object-cover transition-transform duration-500 hover:scale-110">
+                    </div>
+                    <div class="p-6">
+                        <span class="text-xs bg-neon-blue/20 text-neon-blue px-3 py-1 rounded-full">技术原理</span>
+                        <h3 class="text-lg font-bold mt-3 mb-2 text-light-gray">Transformer模型核心机制解析</h3>
+                        <p class="text-light-gray/70 text-sm mb-4 line-clamp-3">
+                            详解Transformer模型的自注意力机制、位置编码和多头注意力等核心组件，以及其在NLP领域的革命性影响。
+                        </p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-light-gray/50"><i class="fa fa-eye mr-1"></i> 4.1k 阅读</span>
+                            <span class="text-xs text-light-gray/50"><i class="fa fa-calendar mr-1"></i> 2023-11-30</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 博客5 -->
+                <div class="blog-card bg-dark-gray/30 backdrop-blur-sm rounded-xl overflow-hidden border border-neon-blue/10 opacity-0" data-animation="fade-up" data-delay="0.5" data-category="工具教程">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://picsum.photos/600/400?random=5" alt="Docker镜像封装教程" class="w-full h-full object-cover transition-transform duration-500 hover:scale-110">
+                    </div>
+                    <div class="p-6">
+                        <span class="text-xs bg-neon-blue/20 text-neon-blue px-3 py-1 rounded-full">工具教程</span>
+                        <h3 class="text-lg font-bold mt-3 mb-2 text-light-gray">Docker镜像封装AI模型教程</h3>
+                        <p class="text-light-gray/70 text-sm mb-4 line-clamp-3">
+                            一步一步教你如何使用Docker容器化AI模型，实现模型的便捷部署和跨平台运行，包含完整的Dockerfile示例。
+                        </p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-light-gray/50"><i class="fa fa-eye mr-1"></i> 3.5k 阅读</span>
+                            <span class="text-xs text-light-gray/50"><i class="fa fa-calendar mr-1"></i> 2023-12-18</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 博客6 -->
+                <div class="blog-card bg-dark-gray/30 backdrop-blur-sm rounded-xl overflow-hidden border border-neon-blue/10 opacity-0" data-animation="fade-up" data-delay="0.6" data-category="技术原理">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://picsum.photos/600/400?random=6" alt="CNN图像分类原理" class="w-full h-full object-cover transition-transform duration-500 hover:scale-110">
+                    </div>
+                    <div class="p-6">
+                        <span class="text-xs bg-neon-blue/20 text-neon-blue px-3 py-1 rounded-full">技术原理</span>
+                        <h3 class="text-lg font-bold mt-3 mb-2 text-light-gray">1分钟看懂CNN图像分类</h3>
+                        <p class="text-light-gray/70 text-sm mb-4 line-clamp-3">
+                            以通俗易懂的方式解释卷积神经网络如何"看懂"图像，从像素到特征，再到最终分类的全过程解析。
+                        </p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-light-gray/50"><i class="fa fa-eye mr-1"></i> 5.3k 阅读</span>
+                            <span class="text-xs text-light-gray/50"><i class="fa fa-calendar mr-1"></i> 2024-01-05</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 经历荣誉模块 -->
+    <section id="experience" class="py-24 relative gradient-bg">
+        <div class="content-above-particles container mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(2rem,5vw,3rem)] font-bold mb-4 opacity-0" data-animation="fade-up">
+                    <span class="text-neon-blue">#</span> 经历荣誉
+                </h2>
+                <p class="text-light-gray/70 max-w-2xl mx-auto text-lg opacity-0" data-animation="fade-up" data-delay="0.2">
+                    校园经历与荣誉成就，展示学术能力与组织领导才能
+                </p>
+            </div>
+            
+            <div class="max-w-4xl mx-auto">
+                <!-- 学习经历 -->
+                <div class="bg-deep-blue/60 backdrop-blur-sm rounded-xl p-6 border border-neon-blue/20 mb-8 opacity-0" data-animation="fade-right">
+                    <div class="flex flex-col md:flex-row gap-6">
+                        <div class="md:w-1/4">
+                            <div class="text-neon-blue font-semibold">2022.09-至今</div>
+                            <div class="text-light-gray/60 text-sm mt-1">学习经历</div>
+                        </div>
+                        <div class="md:w-3/4">
+                            <h3 class="text-xl font-bold text-light-gray mb-2">湖北第二师范学院 | 人工智能本科</h3>
+                            <p class="text-light-gray/80 mb-4">
+                                主修课程：深度学习、神经网络、机器学习、数据结构与算法、计算机视觉等，
+                                保持优异成绩，GPA 3.6，专业排名前15%。
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="bg-dark-gray/50 px-3 py-1 rounded-full text-xs">GPA 3.6</span>
+                                <span class="bg-dark-gray/50 px-3 py-1 rounded-full text-xs">专业前15%</span>
+                                <span class="bg-dark-gray/50 px-3 py-1 rounded-full text-xs">深度学习</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 任职经历 -->
+                <div class="bg-deep-blue/60 backdrop-blur-sm rounded-xl p-6 border border-neon-blue/20 mb-8 opacity-0" data-animation="fade-left">
+                    <div class="flex flex-col md:flex-row gap-6">
+                        <div class="md:w-1/4">
+                            <div class="text-neon-blue font-semibold">2023.09-2024.06</div>
+                            <div class="text-light-gray/60 text-sm mt-1">任职经历</div>
+                        </div>
+                        <div class="md:w-3/4">
+                            <h3 class="text-xl font-bold text-light-gray mb-2">计算机协会 | e媒体副部长</h3>
+                            <p class="text-light-gray/80 mb-4">
+                                负责协会活动宣传与技术推广，组织多场AI技术讲座和编程培训，
+                                成功提升协会影响力，招新人数同比增长40%。
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="bg-dark-gray/50 px-3 py-1 rounded-full text-xs">42场活动宣传</span>
+                                <span class="bg-dark-gray/50 px-3 py-1 rounded-full text-xs">招新增长40%</span>
+                                <span class="bg-dark-gray/50 px-3 py-1 rounded-full text-xs">3次技能培训</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 荣誉奖励 -->
+                <div class="bg-deep-blue/60 backdrop-blur-sm rounded-xl p-6 border border-neon-blue/20 opacity-0" data-animation="fade-right">
+                    <div class="flex flex-col md:flex-row gap-6">
+                        <div class="md:w-1/4">
+                            <div class="text-neon-blue font-semibold">2022-2024</div>
+                            <div class="text-light-gray/60 text-sm mt-1">荣誉奖励</div>
+                        </div>
+                        <div class="md:w-3/4">
+                            <h3 class="text-xl font-bold text-light-gray mb-2">校级奖学金与竞赛获奖</h3>
+                            <p class="text-light-gray/80 mb-4">
+                                连续两年获得校级奖学金，在"挑战杯"大学生课外学术科技作品竞赛中获得校级二等奖，
+                                参与校级人工智能创新项目并顺利结项。
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="bg-dark-gray/50 px-3 py-1 rounded-full text-xs">校级奖学金</span>
+                                <span class="bg-dark-gray/50 px-3 py-1 rounded-full text-xs">挑战杯二等奖</span>
+                                <span class="bg-dark-gray/50 px-3 py-1 rounded-full text-xs">AI创新项目</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 联系与结语模块 -->
+    <section id="contact" class="py-24 relative">
+        <div class="content-above-particles container mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(2rem,5vw,3rem)] font-bold mb-4 opacity-0" data-animation="fade-up">
+                    <span class="text-neon-blue">#</span> 联系我
+                </h2>
+                <p class="text-light-gray/70 max-w-2xl mx-auto text-lg opacity-0" data-animation="fade-up" data-delay="0.2">
+                    期待与您交流AI技术，探讨合作机会
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 max-w-6xl mx-auto">
+                <!-- 联系信息与职业宣言 -->
+                <div>
+                    <div class="bg-dark-gray/40 backdrop-blur-sm rounded-xl p-8 border border-neon-blue/10 mb-8 opacity-0" data-animation="fade-right">
+                        <h3 class="text-xl font-bold mb-6 text-light-gray">联系方式</h3>
+                        
+                        <div class="space-y-4">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 bg-neon-blue/20 rounded-lg flex items-center justify-center mr-4">
+                                    <i class="fa fa-phone text-neon-blue"></i>
+                                </div>
+                                <div>
+                                    <div class="text-light-gray/60 text-sm">电话</div>
+                                    <div class="text-light-gray">13377864798</div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 bg-neon-blue/20 rounded-lg flex items-center justify-center mr-4">
+                                    <i class="fa fa-envelope text-neon-blue"></i>
+                                </div>
+                                <div>
+                                    <div class="text-light-gray/60 text-sm">邮箱</div>
+                                    <div class="text-light-gray">2693250681@qq.com</div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 bg-neon-blue/20 rounded-lg flex items-center justify-center mr-4">
+                                    <i class="fa fa-map-marker text-neon-blue"></i>
+                                </div>
+                                <div>
+                                    <div class="text-light-gray/60 text-sm">所在地</div>
+                                    <div class="text-light-gray">武汉</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-dark-gray/40 backdrop-blur-sm rounded-xl p-8 border border-neon-blue/10 opacity-0" data-animation="fade-right" data-delay="0.3">
+                        <h3 class="text-xl font-bold mb-6 text-light-gray">职业宣言</h3>
+                        <p class="text-light-gray/80 italic border-l-4 border-neon-blue pl-4 py-2">
+                            "我坚信人工智能将重塑未来，致力于将深度学习技术应用于实际问题，
+                            用数据驱动决策，用算法创造价值。追求技术卓越，永不止步。"
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- 邮件发送表单与学习计划 -->
+                <div>
+                    <div class="bg-dark-gray/40 backdrop-blur-sm rounded-xl p-8 border border-neon-blue/10 mb-8 opacity-0" data-animation="fade-left">
+                        <h3 class="text-xl font-bold mb-6 text-light-gray">发送消息</h3>
+                        
+                        <form id="contact-form" class="space-y-4">
+                            <div>
+                                <label for="name" class="block text-light-gray/80 text-sm mb-1">姓名</label>
+                                <input type="text" id="name" class="w-full bg-deep-blue/50 border border-neon-blue/30 rounded-lg px-4 py-3 text-light-gray focus:outline-none focus:border-neon-blue transition-colors" placeholder="您的姓名">
+                            </div>
+                            
+                            <div>
+                                <label for="email" class="block text-light-gray/80 text-sm mb-1">邮箱</label>
+                                <input type="email" id="email" class="w-full bg-deep-blue/50 border border-neon-blue/30 rounded-lg px-4 py-3 text-light-gray focus:outline-none focus:border-neon-blue transition-colors" placeholder="您的邮箱">
+                            </div>
+                            
+                            <div>
+                                <label for="message" class="block text-light-gray/80 text-sm mb-1">消息</label>
+                                <textarea id="message" rows="4" class="w-full bg-deep-blue/50 border border-neon-blue/30 rounded-lg px-4 py-3 text-light-gray focus:outline-none focus:border-neon-blue transition-colors" placeholder="请输入您的消息..."></textarea>
+                            </div>
+                            
+                            <button type="submit" class="w-full bg-neon-blue text-deep-blue font-bold py-3 rounded-lg hover:bg-neon-blue/90 transition-colors flex items-center justify-center">
+                                <span>发送消息</span>
+                                <i class="fa fa-paper-plane ml-2"></i>
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <div class="bg-dark-gray/40 backdrop-blur-sm rounded-xl p-8 border border-neon-blue/10 opacity-0" data-animation="fade-left" data-delay="0.3">
+                        <h3 class="text-xl font-bold mb-6 text-light-gray">技能学习计划</h3>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="text-sm">强化Transformer模型应用</span>
+                                    <span class="text-sm text-neon-blue">进行中</span>
+                                </div>
+                                <div class="h-2 bg-light-gray/10 rounded-full overflow-hidden">
+                                    <div class="h-full bg-neon-blue rounded-full" style="width: 65%"></div>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="text-sm">学习强化学习算法</span>
+                                    <span class="text-sm text-neon-blue">计划中</span>
+                                </div>
+                                <div class="h-2 bg-light-gray/10 rounded-full overflow-hidden">
+                                    <div class="h-full bg-neon-blue rounded-full" style="width: 20%"></div>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="text-sm">掌握MLOps部署流程</span>
+                                    <span class="text-sm text-neon-blue">计划中</span>
+                                </div>
+                                <div class="h-2 bg-light-gray/10 rounded-full overflow-hidden">
+                                    <div class="h-full bg-neon-blue rounded-full" style="width: 10%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 页脚 -->
+            <div class="text-center mt-20 pt-8 border-t border-light-gray/10 opacity-0" data-animation="fade-up">
+                <p class="text-light-gray/60 text-sm">© 2024 梅一峰 | AI技术个人展示网站</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- JavaScript -->
+    <script>
+        // 初始化GSAP和ScrollTrigger
+        gsap.registerPlugin(ScrollTrigger);
+        
+        // 页面加载完成后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            // 粒子背景初始化
+            particlesJS('particles-js', {
+                "particles": {
+                    "number": {
+                        "value": 80,
+                        "density": {
+                            "enable": true,
+                            "value_area": 800
+                        }
+                    },
+                    "color": {
+                        "value": "#38BDF8"
+                    },
+                    "shape": {
+                        "type": "circle"
+                    },
+                    "opacity": {
+                        "value": 0.5,
+                        "random": true
+                    },
+                    "size": {
+                        "value": 3,
+                        "random": true
+                    },
+                    "line_linked": {
+                        "enable": true,
+                        "distance": 150,
+                        "color": "#38BDF8",
+                        "opacity": 0.2,
+                        "width": 1
+                    },
+                    "move": {
+                        "enable": true,
+                        "speed": 1,
+                        "direction": "none",
+                        "random": true,
+                        "straight": false,
+                        "out_mode": "out",
+                        "bounce": false,
+                        "attract": {
+                            "enable": true,
+                            "rotateX": 600,
+                            "rotateY": 1200
+                        }
+                    }
+                },
+                "interactivity": {
+                    "detect_on": "canvas",
+                    "events": {
+                        "onhover": {
+                            "enable": true,
+                            "mode": "grab"
+                        },
+                        "onclick": {
+                            "enable": true,
+                            "mode": "push"
+                        },
+                        "resize": true
+                    },
+                    "modes": {
+                        "grab": {
+                            "distance": 140,
+                            "line_linked": {
+                                "opacity": 0.5
+                            }
+                        },
+                        "push": {
+                            "particles_nb": 3
+                        }
+                    }
+                },
+                "retina_detect": true
+            });
+            
+            // 移动端菜单切换
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            
+            mobileMenuButton.addEventListener('click', function() {
+                mobileMenu.classList.toggle('hidden');
+            });
+            
+            // 点击菜单项后关闭移动菜单
+            document.querySelectorAll('#mobile-menu a').forEach(link => {
+                link.addEventListener('click', function() {
+                    mobileMenu.classList.add('hidden');
+                });
+            });
+            
+            // 点击效果
+            document.addEventListener('click', function(e) {
+                const clickEffect = document.createElement('div');
+                clickEffect.classList.add('click-effect');
+                clickEffect.style.width = '100px';
+                clickEffect.style.height = '100px';
+                clickEffect.style.left = (e.clientX - 50) + 'px';
+                clickEffect.style.top = (e.clientY - 50) + 'px';
+                document.body.appendChild(clickEffect);
+                
+                // 动画结束后移除元素
+                setTimeout(() => {
+                    clickEffect.remove();
+                }, 600);
+            });
+            
+            // 英雄区域动画
+            gsap.timeline()
+                .to('#hero-title', { opacity: 1, y: 0, duration: 1, delay: 0.5 })
+                .to('#hero-subtitle', { opacity: 1, y: 0, duration: 1 }, '-=0.5')
+                .to('#hero-stats', { opacity: 1, y: 0, duration: 1 }, '-=0.5')
+                .to('#cnn-model-container', { opacity: 1, y: 0, duration: 1 }, '-=0.5');
+            
+            // 创建3D CNN模型可视化
+            createCNNModel();
+            
+            // 滚动动画
+            setupScrollAnimations();
+            
+            // 技能百分比动画
+            setupSkillAnimations();
+            
+            // 数字增长动画
+            setupCountAnimations();
+            
+            // 博客筛选功能
+            setupBlogFilters();
+            
+            // 表单提交处理
+            setupFormSubmission();
+            
+            // 初始化图表
+            initCharts();
+        });
+        
+        // 创建3D CNN模型可视化
+        function createCNNModel() {
+            const container = document.getElementById('cnn-model');
+            
+            // 创建场景
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x1E293B);
+            
+            // 创建相机
+            const camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.z = 15;
+            
+            // 创建渲染器
+            const renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            container.appendChild(renderer.domElement);
+            
+            // 创建卷积层
+            const createLayer = (x, y, z, width, height, depth, color) => {
+                const geometry = new THREE.BoxGeometry(width, height, depth);
+                const material = new THREE.MeshBasicMaterial({ 
+                    color: color,
+                    transparent: true,
+                    opacity: 0.7,
+                    wireframe: true
+                });
+                const cube = new THREE.Mesh(geometry, material);
+                cube.position.set(x, y, z);
+                scene.add(cube);
+                return cube;
+            };
+            
+            // 输入层
+            const inputLayer = createLayer(-10, 0, 0, 2, 8, 8, 0x38BDF8);
+            
+            // 卷积层1
+            const conv1 = createLayer(-5, 0, 0, 2, 6, 6, 0x38BDF8);
+            
+            // 池化层1
+            const pool1 = createLayer(0, 0, 0, 2, 4, 4, 0x38BDF8);
+            
+            // 卷积层2
+            const conv2 = createLayer(5, 0, 0, 2, 3, 3, 0x38BDF8);
+            
+            // 全连接层
+            const fc1 = createLayer(10, 0, 0, 2, 6, 1, 0x38BDF8);
+            
+            // 输出层
+            const outputLayer = createLayer(15, 0, 0, 2, 3, 1, 0x38BDF8);
+            
+            // 创建连接线条
+            const createLine = (from, to) => {
+                const geometry = new THREE.BufferGeometry().setFromPoints([
+                    new THREE.Vector3(from.position.x + from.geometry.parameters.width/2, from.position.y, from.position.z),
+                    new THREE.Vector3(to.position.x - to.geometry.parameters.width/2, to.position.y, to.position.z)
+                ]);
+                const material = new THREE.LineBasicMaterial({ color: 0x38BDF8, opacity: 0.5, transparent: true });
+                const line = new THREE.Line(geometry, material);
+                scene.add(line);
+                return line;
+            };
+            
+            // 创建层之间的连接线
+            createLine(inputLayer, conv1);
+            createLine(conv1, pool1);
+            createLine(pool1, conv2);
+            createLine(conv2, fc1);
+            createLine(fc1, outputLayer);
+            
+            // 动画循环
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                // 旋转所有层
+                inputLayer.rotation.y += 0.01;
+                conv1.rotation.y += 0.01;
+                pool1.rotation.y += 0.01;
+                conv2.rotation.y += 0.01;
+                fc1.rotation.y += 0.01;
+                outputLayer.rotation.y += 0.01;
+                
+                renderer.render(scene, camera);
+            }
+            
+            // 响应窗口大小变化
+            window.addEventListener('resize', () => {
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+            
+            animate();
+        }
+        
+        // 设置滚动动画
+        function setupScrollAnimations() {
+            // 获取所有需要动画的元素
+            const animatedElements = document.querySelectorAll('[data-animation]');
+            
+            animatedElements.forEach(element => {
+                const animation = element.getAttribute('data-animation');
+                const delay = element.getAttribute('data-delay') || 0;
+                
+                // 设置初始状态
+                gsap.set(element, {
+                    opacity: 0,
+                    y: animation.includes('up') ? 50 : 0,
+                    x: animation.includes('left') ? 50 : (animation.includes('right') ? -50 : 0)
+                });
+                
+                // 创建滚动触发动画
+                gsap.to(element, {
+                    opacity: 1,
+                    y: 0,
+                    x: 0,
+                    duration: 0.8,
+                    delay: delay,
+                    scrollTrigger: {
+                        trigger: element,
+                        start: 'top 85%',
+                        end: 'bottom 50%',
+                        toggleActions: 'play none none reverse'
+                    }
+                });
+            });
+            
+            // 时间轴项目激活
+            const timelineItems = document.querySelectorAll('.timeline-item');
+            
+            timelineItems.forEach(item => {
+                ScrollTrigger.create({
+                    trigger: item,
+                    start: 'top 80%',
+                    end: 'bottom 50%',
+                    onEnter: () => item.classList.add('active'),
+                    onLeaveBack: () => item.classList.remove('active')
+                });
+            });
+        }
+        
+        // 设置技能百分比动画
+        function setupSkillAnimations() {
+            const skillBars = document.querySelectorAll('.skill-bar');
+            const skillPercentages = document.querySelectorAll('.skill-percentage');
+            
+            let animated = false;
+            
+            ScrollTrigger.create({
+                trigger: '#skills',
+                start: 'top 50%',
+                onEnter: () => {
+                    if (!animated) {
+                        // 技能条动画
+                        skillBars.forEach(bar => {
+                            const width = bar.getAttribute('data-width');
+                            bar.style.width = width;
+                        });
+                        
+                        // 百分比数字动画
+                        skillPercentages.forEach(percentage => {
+                            const target = percentage.getAttribute('data-percent');
+                            let count = 0;
+                            const duration = 1500; // 动画持续时间（毫秒）
+                            const interval = 20; // 更新间隔（毫秒）
+                            const increment = target / (duration / interval);
+                            
+                            const updateCount = () => {
+                                count += increment;
+                                if (count < target) {
+                                    percentage.textContent = Math.floor(count) + '%';
+                                    setTimeout(updateCount, interval);
+                                } else {
+                                    percentage.textContent = target + '%';
+                                }
+                            };
+                            
+                            updateCount();
+                        });
+                        
+                        animated = true;
+                    }
+                }
+            });
+        }
+        
+        // 设置数字增长动画
+        function setupCountAnimations() {
+            const countElements = document.querySelectorAll('.count-animation');
+            
+            let animated = false;
+            
+            ScrollTrigger.create({
+                trigger: '#blog',
+                start: 'top 60%',
+                onEnter: () => {
+                    if (!animated) {
+                        countElements.forEach(element => {
+                            const target = parseInt(element.getAttribute('data-target'));
+                            let count = 0;
+                            const duration = 2000; // 动画持续时间（毫秒）
+                            const interval = 30; // 更新间隔（毫秒）
+                            const increment = target / (duration / interval);
+                            
+                            const updateCount = () => {
+                                count += increment;
+                                if (count < target) {
+                                    element.textContent = Math.floor(count);
+                                    setTimeout(updateCount, interval);
+                                } else {
+                                    element.textContent = target;
+                                }
+                            };
+                            
+                            updateCount();
+                        });
+                        
+                        animated = true;
+                    }
+                }
+            });
+        }
+        
+        // 设置博客筛选功能
+        function setupBlogFilters() {
+            const filterButtons = document.querySelectorAll('.blog-filter-btn');
+            const blogCards = document.querySelectorAll('.blog-card');
+            
+            filterButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // 移除所有按钮的active类
+                    filterButtons.forEach(btn => {
+                        btn.classList.remove('active', 'bg-neon-blue', 'text-deep-blue');
+                        btn.classList.add('bg-dark-gray', 'text-light-gray');
+                    });
+                    
+                    // 给当前点击的按钮添加active类
+                    this.classList.add('active', 'bg-neon-blue', 'text-deep-blue');
+                    this.classList.remove('bg-dark-gray', 'text-light-gray');
+                    
+                    const category = this.textContent.trim();
+                    
+                    // 筛选博客卡片
+                    blogCards.forEach(card => {
+                        if (category === '全部内容' || card.getAttribute('data-category') === category) {
+                            card.style.display = 'block';
+                            // 添加淡入动画
+                            setTimeout(() => {
+                                card.style.opacity = '1';
+                                card.style.transform = 'translateY(0)';
+                            }, 50);
+                        } else {
+                            // 添加淡出动画
+                            card.style.opacity = '0';
+                            card.style.transform = 'translateY(20px)';
+                            setTimeout(() => {
+                                card.style.display = 'none';
+                            }, 300);
+                        }
+                    });
+                });
+            });
+        }
+        
+        // 设置表单提交处理
+        function setupFormSubmission() {
+            const contactForm = document.getElementById('contact-form');
+            
+            contactForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // 在实际应用中，这里会有AJAX请求发送表单数据到服务器
+                // 这里仅做演示
+                const submitButton = this.querySelector('button[type="submit"]');
+                const originalText = submitButton.innerHTML;
+                
+                // 显示加载状态
+                submitButton.disabled = true;
+                submitButton.innerHTML = '<i class="fa fa-spinner fa-spin mr-2"></i> 发送中...';
+                
+                // 模拟API请求延迟
+                setTimeout(() => {
+                    // 重置表单
+                    contactForm.reset();
+                    
+                    // 恢复按钮状态
+                    submitButton.disabled = false;
+                    submitButton.innerHTML = '<i class="fa fa-check mr-2"></i> 发送成功';
+                    
+                    // 还原按钮文本
+                    setTimeout(() => {
+                        submitButton.innerHTML = originalText;
+                    }, 2000);
+                }, 1500);
+            });
+        }
+        
+        // 初始化图表
+        function initCharts() {
+            // AI网络结构关系图
+            const aiNetworkCtx = document.getElementById('ai-network-chart').getContext('2d');
+            new Chart(aiNetworkCtx, {
+                type: 'radar',
+                data: {
+                    labels: ['CNN', 'RNN', 'LSTM', 'Transformer', 'GAN', '强化学习'],
+                    datasets: [{
+                        label: '技术掌握程度',
+                        data: [85, 70, 75, 65, 50, 40],
+                        backgroundColor: 'rgba(56, 189, 248, 0.2)',
+                        borderColor: 'rgba(56, 189, 248, 1)',
+                        pointBackgroundColor: 'rgba(56, 189, 248, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(56, 189, 248, 1)'
+                    }]
+                },
+                options: {
+                    scales: {
+                        r: {
+                            angleLines: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            pointLabels: {
+                                color: 'rgba(241, 245, 249, 0.7)'
+                            },
+                            ticks: {
+                                color: 'rgba(241, 245, 249, 0.5)',
+                                backdropColor: 'transparent'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: 'rgba(241, 245, 249, 0.7)'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // 训练曲线图表
+            const trainingCurveCtx = document.getElementById('training-curve-chart').getContext('2d');
+            new Chart(trainingCurveCtx, {
+                type: 'line',
+                data: {
+                    labels: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'],
+                    datasets: [
+                        {
+                            label: '训练准确率',
+                            data: [0.52, 0.61, 0.67, 0.72, 0.76, 0.80, 0.83, 0.86, 0.88, 0.89],
+                            borderColor: 'rgba(56, 189, 248, 1)',
+                            backgroundColor: 'rgba(56, 189, 248, 0.1)',
+                            tension: 0.3,
+                            fill: true
+                        },
+                        {
+                            label: '验证准确率',
+                            data: [0.48, 0.57, 0.63, 0.68, 0.72, 0.75, 0.78, 0.81, 0.83, 0.84],
+                            borderColor: 'rgba(100, 255, 218, 1)',
+                            backgroundColor: 'rgba(100, 255, 218, 0.1)',
+                            tension: 0.3,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    scales: {
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: 'rgba(241, 245, 249, 0.7)'
+                            }
+                        },
+                        y: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: 'rgba(241, 245, 249, 0.7)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: 'rgba(241, 245, 249, 0.7)'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // 混淆矩阵图表
+            const confusionMatrixCtx = document.getElementById('confusion-matrix-chart').getContext('2d');
+            new Chart(confusionMatrixCtx, {
+                type: 'matrix',
+                data: {
+                    datasets: [{
+                        label: '混淆矩阵',
+                        data: [
+                            { x: '类别1', y: '类别1', v: 85 },
+                            { x: '类别1', y: '类别2', v: 5 },
+                            { x: '类别1', y: '类别3', v: 10 },
+                            { x: '类别2', y: '类别1', v: 8 },
+                            { x: '类别2', y: '类别2', v: 82 },
+                            { x: '类别2', y: '类别3', v: 10 },
+                            { x: '类别3', y: '类别1', v: 5 },
+                            { x: '类别3', y: '类别2', v: 5 },
+                            { x: '类别3', y: '类别3', v: 90 }
+                        ],
+                        backgroundColor(ctx) {
+                            const value = ctx.dataset.data[ctx.dataIndex].v;
+                            return value > 80 ? 'rgba(56, 189, 248, 0.8)' :
+                                   value > 50 ? 'rgba(56, 189, 248, 0.6)' :
+                                   'rgba(56, 189, 248, 0.3)';
+                        },
+                        borderColor: 'rgba(255, 255, 255, 0.2)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    scales: {
+                        x: {
+                            type: 'category',
+                            position: 'bottom',
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: 'rgba(241, 245, 249, 0.7)'
+                            }
+                        },
+                        y: {
+                            type: 'category',
+                            position: 'left',
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: 'rgba(241, 245, 249, 0.7)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(ctx) {
+                                    return `数量: ${ctx.raw.v}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
